@@ -1,0 +1,273 @@
+<!doctype html><html lang=id><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ISMUBA Adventure • Desa Cahaya</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;background:#183448;color:#193442;font:600 15px/1.45 ui-rounded,'Trebuchet MS',system-ui;overflow:hidden;overscroll-behavior:none}
+#world{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:active{transform:translateY(3px)}
+.panel,button,dialog{border:3px solid #233744;border-radius:16px;background:#fff4cf;box-shadow:inset 0 -4px #e8c48b,inset 0 3px #fffde4,0 4px #182b3bbb}
+header,aside{position:fixed;top:max(15px,env(safe-area-inset-top));display:flex;align-items:center;gap:9px}
+header{left:3%;padding:7px 14px 10px 8px}aside{right:3%}
+#portrait{image-rendering:pixelated;background:#70cebe;border:2px solid;border-radius:11px;width:44px;height:44px}
+b{font-weight:900}small{font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:900}
+#track{height:10px;border:2px solid #273b46;border-radius:8px;background:#445562;overflow:hidden;margin:3px 0}
+#fill{width:0;height:100%;background:#58e3a6}
+aside button{height:51px;min-width:51px;padding:8px;display:flex;align-items:center;gap:6px;justify-content:center}
+svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:2}
+#joy,#act{position:fixed;bottom:max(6%,env(safe-area-inset-bottom));border-radius:50%;touch-action:none;display:grid;place-items:center}
+#joy{left:5%;width:clamp(106px,15vw,158px);aspect-ratio:1;background:#122f4699;border:3px solid #fff9d9dc;box-shadow:0 3px 0 #16344d99,inset 0 0 0 6px #20394b44}
+#joy:before,#joy:after{content:'▲';position:absolute;color:#fffcdf;top:3%;font-size:14px}#joy:after{top:auto;bottom:3%;rotate:180deg}
+#joy i{position:absolute;font-style:normal;color:#fffcdf;width:94%;display:flex;justify-content:space-between;font-size:12px}
+#knob{width:47%;aspect-ratio:1;border-radius:50%;background:#fff9df;border:3px solid #203848;box-shadow:inset 0 -6px #e9c784,0 4px #102e43aa;pointer-events:none}
+#act,.gold{background:#ffcf49;box-shadow:inset 0 4px #fff490,inset 0 -6px #ec8e29,0 5px #183448}
+#act{right:6%;width:clamp(82px,10vw,108px);aspect-ratio:1;align-content:center;gap:2px;font-weight:900;font-size:14px}
+#act svg{width:32px;height:32px}
+#hint{position:fixed;bottom:6%;left:50%;translate:-50%;color:#fffbe4;background:#183448ed;padding:10px 18px;border:2px solid #fff3c6;border-radius:16px;box-shadow:0 3px #182d4099;text-align:center;pointer-events:none;max-width:49%;font-size:14px}
+#hint b{color:#ffdb66;display:block}dialog{padding:22px;width:min(430px,94vw);max-height:89dvh;overflow:auto;color:inherit;overscroll-behavior:contain}dialog::backdrop{background:#10283899}
+h2{margin:4px 0 10px;line-height:1.2;letter-spacing:-.5px}p{margin:12px 0}
+dialog button{width:100%;padding:12px;margin:5px 0 6px;text-align:left;border-width:2px;border-radius:12px;background:#fffce8}
+dialog button:hover{background:#ffdf80}dialog .gold{text-align:center}
+#close{float:right;width:34px;margin:0;padding:4px;text-align:center}
+#msg{color:#974123}#msg.ok{color:#006449}
+.map{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:12px 0}
+.map button{text-align:center;padding:7px 2px;font-size:12px;line-height:1.3}
+.map b{display:block;color:#087259;font-size:17px}
+@media(max-width:650px){header{padding:5px 9px 7px 5px;font-size:13px}#portrait{width:36px;height:36px}aside{gap:5px}aside button{min-width:40px;height:43px;padding:5px}aside span{display:none}#hint{bottom:auto;top:calc(max(15px,env(safe-area-inset-top)) + 68px);max-width:93%;width:max-content;font-size:12px;padding:7px 12px}}
+@media(max-height:500px){header,aside{top:6px;scale:.8;transform-origin:top left}aside{transform-origin:top right}#joy{width:94px}#act{width:76px}#hint{bottom:4%;top:auto;max-width:47%;font-size:12px;padding:5px 10px}}
+</style>
+<canvas id=world aria-label="Desa Cahaya"></canvas>
+<header class=panel><canvas id=portrait width=22 height=22></canvas><div><b id=level></b><div id=track><div id=fill></div></div><small id=xp></small></div></header>
+<aside><button onclick="mapView()" aria-label="Peta misi"><svg viewBox="0 0 24 24"><path fill="#83dc9f" d="M2 5l6-3 8 3 6-3v17l-6 3-8-3-6 3z"/><path d="M8 2v17m8-14v17M4 12l2-1m4-1 3 2m-3 0 3-2m5 5 2-2"/></svg><span>Peta</span></button><button aria-label="Cara bermain" onclick="help()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3l-1 1v1m0 3v.3"/></svg></button></aside>
+<div id=hint></div><div id=joy aria-label="Joystick gerak"><i>◀ <span>▶</span></i><div id=knob></div></div>
+<button id=act><svg viewBox="0 0 24 24"><path fill="#fff6cb" d="M2 3h20v14H11l-6 4v-4H2z"/><path d="M6 10h1m4 0h1m4 0h1"/></svg><span id=verb>Aksi</span></button>
+<dialog id=modal><button id=close aria-label=Tutup onclick="modal.close()">✕</button><div id=bodyBox></div></dialog>
+<script>
+const sites=[
+[480,290,'Masjid','Fikih','Menyiapkan salat',[
+['Waktu Zuhur tiba. Kamu perlu berwudu. Air mana yang kamu pilih?','Air hujan bersih','Air teh','Air yang tercampur najis','Air hujan yang bersih dapat dipakai bersuci.'],
+['Air bersih tersedia terbatas. Apa yang kamu lakukan?','Gunakan secukupnya hingga anggota wudu terbasuh','Buka keran penuh sepanjang wudu','Lewati membasuh wajah','Hemat air sambil tetap membasuh anggota wudu dengan benar.']]],
+[670,330,'Pasar Arab','Bahasa Arab','Titipan dari pasar',[
+['Pedagang bertanya apa yang kamu cari. Kamu ingin membeli buku.','أُرِيدُ كِتَابًا','أُرِيدُ قَلَمًا','أُرِيدُ مَاءً','Kitāban berarti buku. Qalaman berarti pena dan mā’an berarti air.'],
+['Buku sudah ditemukan. Bagaimana menanyakan harganya?','بِكَمْ هَذَا الْكِتَابُ؟','أَيْنَ الْمَدْرَسَةُ؟','مَا اسْمُكَ؟','Bi kam dipakai untuk menanyakan harga.']]],
+[670,565,'Taman Akhlak','Aqidah Akhlak','Kabar di grup kelas',[
+['Pesan anonim menuduh seorang teman mengambil uang kas. Apa langkah awalmu?','Tahan pesan dan cek catatan bersama bendahara','Teruskan dengan tanda tanya','Sebut nama teman itu di grup lain','Tabayun berarti memeriksa kebenaran kabar sebelum bertindak.'],
+['Ternyata ada salah catat. Kamu terlanjur ikut menyebarkan tuduhan.','Minta maaf dan luruskan kabar di grup yang sama','Hapus pesan tanpa penjelasan','Biarkan temanmu membela diri','Koreksi perlu menjangkau orang yang menerima kabar keliru.']]],
+[480,580,'Museum','Kemuhammadiyahan','Kurator cilik',[
+['Pilih teks untuk label foto pendiri Muhammadiyah.','K.H. Ahmad Dahlan','Ki Hadjar Dewantara','K.H. Hasyim Asy’ari','K.H. Ahmad Dahlan mendirikan Muhammadiyah di Yogyakarta pada 1912.'],
+['Pameran berikutnya bertema pengamalan Al-Ma’un. Program mana yang paling sesuai?','Pendampingan belajar dan pangan untuk anak yatim','Lomba dekorasi ruang kelas','Pameran koleksi pribadi','Pesan Al-Ma’un mengajak kita peduli kepada anak yatim dan orang miskin.']]],
+[290,565,'Balai Tarikh','Tarikh','Jejak hijrah',[
+['Kamu menyiapkan peta hijrah Nabi Muhammad dari Makkah pada 622 M. Kota tujuan?','Madinah','Damaskus','Bagdad','Yatsrib, yang kemudian dikenal sebagai Madinah, menjadi tujuan hijrah.'],
+['Siapa sebutan bagi penduduk Madinah yang menolong kaum Muhajirin?','Ansar','Tabiin','Quraisy','Kaum Ansar menyambut dan membantu kaum Muhajirin.']]],
+[290,330,'Perpustakaan','Al-Qur’an Hadits','Catatan pembaca',[
+['Catatan untuk QS Al-Hujurat ayat 12 terselip. Pilih tema yang sesuai.','Menjauhi prasangka buruk dan menggunjing','Pembagian harta waris','Tata cara transaksi utang','Ayat ini mengingatkan agar kita menjauhi banyak prasangka, mencari kesalahan, dan menggunjing.'],
+['Temanmu belum membalas pesan kelompok. Mana respons yang menunjukkan husnuzan?','Tanyakan kabarnya secara pribadi','Simpulkan ia malas','Cari isi percakapan pribadinya','Husnuzan berarti berprasangka baik. Beri kesempatan temanmu menjelaskan.']]]]
+const $=id=>document.getElementById(id),world=$('world'),ctx=world.getContext('2d'),modal=$('modal'),box=$('bodyBox')
+let C=ctx,S=1,W,H,camX,camY,time=0,seed=575
+const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296),pick=a=>a[Math.floor(rand()*a.length)]
+function r(x,y,w,h,c){C.fillStyle=c;C.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function oval(x,y,w,h,c){for(let j=-h;j<=h;j++){let l=Math.round(w*Math.sqrt(1-j*j/h/h));r(x-l,y+j,l*2+1,1,c)}}
+const dark='#24394a',wood='#834635',cream='#ffe8ad',gold='#ffbd38'
+function tuft(x,y){let co=pick(['#64b457','#72bc57','#b0da63']);r(x,y,5,1,co);r(x+1,y-2,1,2,co);r(x+3,y-1,1,1,co)}
+function flower(x,y){r(x,y,1,4,'#388752');r(x-2,y+2,2,1,'#45934a');r(x-1,y-1,3,3,pick(['#fff8b9','#ff8170','#ffbf39','#fff']));r(x,y,1,1,'#ff943a')}
+function bush(x,y,n=10){oval(x,y,n,5,'#358555');oval(x,y-3,n,5,'#54ad50');oval(x-2,y-5,n-3,4,'#9eda53');r(x-4,y-8,4,2,'#d0ea74')}
+function tree(x,y){
+oval(x+3,y,17,6,'#589c4e');r(x-4,y-20,9,21,wood);r(x-2,y-17,3,16,'#cd8144')
+let pal=pick([['#176455','#248759','#53af4d','#96d749','#c8ed64'],['#115958','#147966','#32a96b','#68ce66','#abe672']])
+for(let [dx,dy,w] of [[0,-23,20],[-10,-25,12],[10,-26,12],[0,-37,15]]){
+for(let i=0;i<4;i++)oval(x+dx-i,y+dy-i*3,w-i*2,Math.round(w*.68)-i,pal[i])
+for(let j=0;j<5;j++)r(x+dx-8+rand()*11,y+dy-12+rand()*5,3,2,pal[4])}}
+function fence(x,y,w){for(let dy of [-10,-5]){r(x,y+dy,w,4,wood);r(x,y+dy,w,2,'#e29b55')}
+for(let i=0;i<w;i+=13){r(x+i,y-13,5,14,wood);r(x+i,y-13,4,11,'#f4b764');r(x+i,y-14,4,2,cream)}}
+function roof(x,y,w,h,c,d){
+for(let j=0;j<h;j++){let v=Math.floor(j*.95);r(x-w/2-v,y+j,w+v*2,1,j%5===4?d:c);if(j%5===0)r(x-w/2-v,y+j,w+v*2,1,'#ffce78')}
+r(x-w/2-h,y+h,w+h*2,4,wood)}
+function arch(x,y,w,h,col){oval(x,y-h,w,w,col);r(x-w,y-h,w*2+1,h,col)}
+function building(i){
+let [x,y]=sites[i];C.save();C.translate(x,y)
+oval(4,0,71,12,'#639d4a')
+if(i===2){
+for(let d of [-1,1]){tree(d*48,-10);bush(d*29,0);r(d*25-3,-43,7,45,wood);r(d*25-2,-43,3,44,'#eba85b')}
+r(-35,-45,70,7,wood);for(let a=-32;a<=32;a+=9){bush(a,-46,9);flower(a,-50)}
+oval(0,-18,15,6,'#f7d497');oval(0,-19,12,4,'#47ced1');r(-2,-33,5,14,cream);oval(0,-32,8,3,cream);r(-1,-39,2,7,'#70def4')
+}else if(i===1){
+r(-48,-45,96,45,wood);r(-44,-45,88,39,'#573441')
+for(let j=0;j<9;j++){let x=-54+j*12,c=j%2?'#fff3c5':'#e95548';r(x,-58,12,24,c);oval(x+6,-34,6,5,c);r(x,-58,12,4,j%2?'#efcc89':'#bd4044')}
+for(let d of [-1,1]){r(38*d,-72,3,14,wood);r(38*d,-72,12,7,'#ffd249')}
+r(-48,-15,96,15,'#b65d37')
+for(let j=0;j<3;j++){for(let a=0;a<20;a++)oval(-43+j*32+rand()*23,-15-rand()*7,3,3,['#fb7645','#b6de4f','#ffc555'][j]);r(-47+j*32,-14,30,4,cream);r(-47+j*32,-7,30,3,'#ef9f53')}
+}else{
+let mosque=i===0
+if(mosque)for(let d of [-1,1]){let a=d*52;r(a-8,-74,17,76,'#c7844e');r(a-7,-74,13,74,cream);r(a-10,-66,21,5,'#13736a');arch(a,-48,3,9,dark);oval(a,-76,9,10,'#139881');r(a-1,-94,3,10,gold);oval(a,-93,3,3,gold)}
+r(-49,-49,99,51,wood);r(-47,-48,95,47,'#e9ab69');r(-46,-41,90,36,'#ffe4a1');r(-47,-7,95,6,'#bd7345')
+if(mosque){
+for(let j=0;j<4;j++)oval(-j*3,-59-j*2,34-j*5,28-j*2,['#135b60','#08837a','#14a88e','#42c6a0'][j])
+r(-1,-100,3,16,gold);oval(0,-100,6,6,gold);oval(3,-102,5,5,'#94d45e')
+r(-40,-60,81,7,'#ffbb39');r(-54,-51,109,8,'#14726b');r(-55,-52,111,3,cream)
+}else roof(0,-75,55,29,i===5?'#4d80b5':i===4?'#ae5876':'#dd6636',i===5?'#38517e':'#893e42')
+for(let d of [-1,1]){
+let a=d*31;arch(a,-14,9,13,'#c47942');arch(a,-16,7,11,'#215266');r(a-5,-29,10,10,'#6ad1cc');r(a,-32,2,16,cream);r(a-7,-24,14,2,cream)
+r(d*44-2,-42,5,40,'#ffefc1');bush(d*49,2);flower(d*48,-6)}
+arch(0,0,15,22,mosque?'#168372':wood);arch(0,0,11,21,dark);r(-9,-22,19,22,'#965038');r(0,-22,1,22,wood);r(-4,-13,2,2,gold);r(3,-13,2,2,gold)
+for(let j=0;j<3;j++)r(-15-j*3,j*3,31+j*6,3,j%2?'#d2a46d':'#fff1bf')
+}
+C.restore()}
+let land=document.createElement('canvas');land.width=960;land.height=800;C=land.getContext('2d')
+r(0,0,960,800,'#96d45f')
+for(let i=0;i<4500;i++){let a=rand()*960,b=rand()*800;oval(a,b,rand()*9|0,3,pick(['#a1d85d','#89cf58','#8bd25e']));tuft(a,b)}
+function path(x,y,w,h){r(x-3,y-3,w+6,h+6,'#abbe54');r(x-1,y-1,w+2,h+2,'#ddac61');r(x,y,w,h,'#f6d482')
+for(let i=0;i<w*h/35;i++)r(x+rand()*w,y+rand()*h,rand()*5+1,2,pick(['#ffdf92','#ebbe6e','#f9e2a0']))}
+path(266,327,428,51);path(266,588,428,40)
+for(let x of [290,480,670])path(x-19, x===480?288:330,38,x===480?332:280)
+for(let y of [416,465]){r(0,y-7,960,15,'#649e46');r(0,y-4,960,9,'#ae673d');r(0,y-3,960,4,'#e7a252')}
+r(0,419,960,43,'#38bace');r(0,426,960,30,'#51cfe0');r(0,460,960,3,'#8ce9dc')
+for(let j=0;j<230;j++)r(rand()*960,420+rand()*38,rand()*11+2,1,'#8fe6e4')
+for(let x of [290,480,670]){
+for(let y=404;y<477;y+=6){r(x-25,y,50,6,wood);r(x-24,y,48,5,'#d88d49');r(x-23,y,46,1,cream)}
+for(let d of [-24,24]){r(x+d,395,4,77,wood);r(x+d,396,2,72,cream);for(let y of [396,429,463]){r(x+d-2,y,8,15,wood);r(x+d-1,y,6,12,'#b7653c');r(x+d-2,y,8,4,cream)}}}
+for(let y of [110,145,180,211,685,720,750])for(let x=30;x<960;x+=28)tree(x+rand()*12,y+rand()*12)
+for(let y=225;y<690;y+=25)for(let x of [110,145,175,783,815,850])tree(x+rand()*14,y)
+for(let x of [353,530]){
+for(let y of [315,400,575,655]){fence(x,y,76);for(let j=0;j<18;j++)flower(x+rand()*76,y+rand()*9)}
+for(let y of [255,507]){tree(x+20,y);tree(x+64,y+12);tree(x+43,y+33);bush(x+10,y+38);bush(x+76,y+40)}
+for(let a=0;a<25;a++)flower(x+rand()*82,285+rand()*18)}
+for(let i=0;i<6;i++){building(i);let [x,y]=sites[i];for(let d of [-1,1]){bush(x+d*65,y-3);flower(x+d*64,y-9)}}
+for(let [x,y] of [[230,385],[730,385],[436,300],[524,300],[230,614],[730,614]]){
+r(x-2,y-27,5,28,wood);r(x-5,y-35,11,14,dark);r(x-3,y-33,7,10,gold);r(x-2,y-32,4,6,'#fff7a3');r(x-7,y-35,15,3,dark);r(x-2,y-38,5,3,dark)}
+C=ctx
+let px=480,py=356,face=0,moving=false,step=0,target=0,near=-1,done=[],stored=true
+const key='ismuba-adventure-v1'
+try{done=JSON.parse(localStorage.getItem(key)||'[]');done=sites.map((_,i)=>i).filter(i=>done.includes(i))}catch{done=[];stored=false}
+function hud(){
+$('level').textContent='Level '+(1+Math.floor(done.length/2))
+$('xp').textContent=done.length*100+' XP · '+done.length+'/6 misi'
+$('fill').style.width=100*done.length/6+'%'
+target=sites.findIndex((_,i)=>!done.includes(i))}
+hud()
+function person(x,y,f,walk,color='#008e84',hat='#1d3346'){
+C.save();C.translate(Math.round(x),Math.round(y))
+oval(1,0,11,3,'#60452c55')
+let s=walk?Math.sin(step)*2:0
+for(let d of [-1,1]){r(d*4-3,-9+d*s,6,9,dark);r(d*4-3,-3+d*s,6,2,cream)}
+C.translate(0,-Math.round(Math.abs(s)/2))
+r(-8,-18,17,12,dark);r(-6,-18,13,10,color);r(-4,-16,4,7,'#ffffff33')
+for(let d of [-1,1]){r(8*d-2,-16-d*s,5,9,dark);r(8*d-1,-15-d*s,3,5,color);r(8*d-1,-10-d*s,3,3,'#ffb577')}
+r(-7,-19,15,4,'#cd5031');r(-7,-19,15,2,gold)
+if(f===3){r(-6,-16,13,10,wood);r(-5,-15,11,5,'#de9246');r(-1,-12,3,3,gold)}
+r(-9,-31,19,12,dark);r(-7,-22,15,5,dark)
+if(f!==3){
+let shift=f===1?-3:f===2?3:0
+r(-7,-28,15,8,'#ffc28a');r(-5,-20,11,2,'#ef9660')
+for(let a of [-4,4]){r(a+shift,-26,2,4,dark);r(a+shift,-26,1,1,'white')}
+r(-7,-22,3,2,'#f28b69');r(5,-22,3,2,'#f28b69')
+}
+r(-10,-34,21,7,hat);r(-8,-36,17,3,hat);r(-8,-34,14,2,'#ffffff44');r(-10,-30,21,2,'#10263888')
+C.restore()}
+C=$('portrait').getContext('2d');person(10,38,0,false);C=ctx
+function resize(){S=Math.max(1.4,Math.min(innerHeight/262,innerWidth/208,3.8));W=world.width=Math.round(innerWidth/S);H=world.height=Math.round(innerHeight/S);ctx.imageSmoothingEnabled=false}
+onresize=resize;resize()
+let dx=0,dy=0,keys={},pointer=null
+function stop(){pointer=null;dx=dy=0;keys={};$('knob').style.transform=''}
+function drag(e){if(e.pointerId!==pointer)return
+let b=$('joy').getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2,m=b.width*.26,l=Math.max(m,Math.hypot(x,y))
+dx=x/l;dy=y/l;$('knob').style.transform='translate('+dx*m+'px,'+dy*m+'px)'}
+$('joy').onpointerdown=e=>{if(pointer!==null)return;pointer=e.pointerId;e.currentTarget.setPointerCapture(pointer);drag(e)}
+$('joy').onpointermove=drag
+for(let a of ['pointerup','pointercancel','lostpointercapture'])$('joy')['on'+a]=e=>{if(pointer===e.pointerId)stop()}
+onblur=stop
+onkeydown=e=>{if(modal.open)return;let k=e.key.toLowerCase()
+if([' ','e','enter'].includes(k)){if(e.target.tagName==='BUTTON'&&k!=='e')return;e.preventDefault();if(!e.repeat)action();return}
+if(k==='m')mapView();keys[k]=1}
+onkeyup=e=>delete keys[e.key.toLowerCase()]
+function free(x,y){
+if(x<210||x>756||y<235||y>660)return false
+if(y>410&&y<472&&![290,480,670].some(a=>Math.abs(x-a)<18))return false
+if(sites.some(([a,b])=>Math.abs(x-a)<57&&y>b-66&&y<b+7))return false
+if((x>350&&x<438||x>526&&x<613)&&((y<319)||(y>385&&y<405)||(y>475&&y<582)||(y>640)))return false
+return true}
+function distance(i){return Math.hypot(px-sites[i][0],py-sites[i][1]-23)}
+let lastHint='',routeKey='',waypoint
+function guide(i){
+let sx=Math.round(px/5)*5,sy=Math.round(py/5)*5,code=[sx,sy,i].join()
+if(code===routeKey)return waypoint
+routeKey=code
+let [tx,ty]=sites[i];ty+=23
+let queue=[[sx,sy,null]],seen=new Set()
+for(let node of queue){
+let [x,y]=node
+if(Math.hypot(tx-x,ty-y)<10){
+let path=[]
+while(node){path.unshift(node);node=node[2]}
+return waypoint=path[Math.min(5,path.length-1)]}
+for(let [a,b] of [[5,0],[-5,0],[0,5],[0,-5],[5,5],[-5,5],[-5,-5],[5,-5]]){
+let id=(y+b)*1000+x+a
+if(seen.has(id)||!free(x+a,y+b)||a*b&&(!free(x+a,y)||!free(x,y+b)))continue
+seen.add(id);queue.push([x+a,y+b,node])}}
+return waypoint=[tx,ty]}
+
+function scene(){
+camX=Math.round(px-W*.5);camY=Math.round(py-H*.59)
+C.save();C.translate(-camX,-camY);r(camX,camY,W,H,'#8acd5a');C.drawImage(land,0,0)
+for(let j=0;j<55;j++){let a=(j*71+time*12)%960;if([290,480,670].every(x=>Math.abs(x-a)>37))r(a,423+j*13%35,7,1,'#dcfff6')}
+near=-1
+sites.forEach(([x,y],i)=>{
+if(distance(i)<34&&py>y+5)near=i
+person(x+22,y+23,0,false,['#fbf1cb','#ce5045','#7e58ad','#3d8fc8','#997044','#d97653'][i],i%2?wood:'#385075')})
+person(px,py,face,moving)
+sites.forEach(([x,y,n],i)=>{
+let a=x+22,b=y-27+Math.round(Math.sin(time*3+i)*2),ok=done.includes(i)
+if(a<camX-12||a>camX+W+12)return
+if(Math.abs(px-a)<20&&Math.abs(py-b-18)<31)b-=23
+r(a-7,b-8,15,17,dark);r(a-9,b-6,19,13,dark);r(a-3,b+8,7,3,dark);r(a-1,b+11,3,2,dark)
+r(a-6,b-6,13,13,ok?'#68e897':'#ffda44');r(a-7,b-4,15,9,ok?'#68e897':'#ffda44')
+if(ok){r(a-4,b,3,2,dark);r(a-2,b+2,3,2,dark);for(let j=0;j<5;j++)r(a+j,b+2-j,2,2,dark)}
+else{r(a-1,b-4,3,6,dark);r(a-1,b+3,3,2,dark)}
+})
+for(let j=0;j<28;j++){let x=(j*113+time*7)%960,y=(j*79+time*3+Math.sin(j+time)*6)%800;r(x,y,2,2,'#fffbd9ac')}
+C.restore()
+let t=near>=0?near:target,arrow=''
+if(t>=0){let [x,y]=guide(t),ang=Math.atan2(y-py,x-px)
+arrow=['→','↘','↓','↙','←','↖','↑','↗'][(Math.round(ang/Math.PI*4)+8)%8]
+if(near<0){
+let a=W/2+Math.cos(ang)*34,b=H*.59-15+Math.sin(ang)*34
+C.save();C.translate(Math.round(a),Math.round(b));C.rotate(ang);C.fillStyle='#ffda42';C.strokeStyle=dark;C.lineWidth=1.6;C.beginPath();C.moveTo(7,0);C.lineTo(-4,-6);C.lineTo(-2,0);C.lineTo(-4,6);C.closePath();C.stroke();C.fill();C.restore()}}
+let h=near>=0?'<b>'+sites[near][2]+' · '+sites[near][3]+'</b>Tekan Aksi untuk menyapa':target<0?'<b>Penjelajah Desa Cahaya</b>Semua misi selesai!':'<b>'+arrow+'  '+sites[target][2]+' · '+sites[target][4]+'</b>'+(done.length?'Ikuti panah ke tanda seru':'Gerakkan joystick atau tekan WASD')
+if(lastHint!==h){$('hint').innerHTML=lastHint=h;$('verb').textContent=near>=0?'Aksi':'Peta'}
+}
+let last=0
+function tick(ms){
+let dt=Math.min(.05,(ms-last)/1000);time=last=ms;time/=1000
+if(!modal.open){
+let x=dx+!!(keys.d||keys.arrowright)-!!(keys.a||keys.arrowleft),y=dy+!!(keys.s||keys.arrowdown)-!!(keys.w||keys.arrowup),l=Math.max(1,Math.hypot(x,y))
+moving=Math.hypot(x,y)>.11
+if(moving){face=Math.abs(x)>Math.abs(y)?x<0?1:2:y<0?3:0;step+=dt*14
+let a=px+x*dt*85/l,b=py+y*dt*85/l
+if(free(a,py))px=a;if(free(px,b))py=b}
+scene()}
+requestAnimationFrame(tick)}
+function show(title,html){stop();box.innerHTML='<small>ISMUBA Adventure</small><h2>'+title+'</h2>'+html;if(!modal.open)modal.showModal();modal.scrollTop=0}
+function help(){show('Selamat datang di Desa Cahaya','<p>Temui enam penjaga desa. Setiap penjaga punya dua tantangan. Selesaikan keduanya untuk mengumpulkan 100 XP dan satu lencana.</p><p>Geser joystick kiri untuk berjalan. Ikuti panah emas dan dekati tokoh bertanda seru. Tekan <b>Aksi</b> untuk berbicara.</p><p>Di komputer, gunakan WASD atau tombol panah, E untuk berinteraksi, dan M untuk peta.</p><p>'+(stored?'Lencana tersimpan di browser ini.':'Penyimpanan browser tidak tersedia. Progres hanya berlaku selama halaman terbuka.')+'</p><button class=gold onclick="modal.close()">Jelajahi desa</button>')}
+function mapView(){
+let html='<p>Pilih tujuan untuk mengarahkan panah. Kamu bebas mengunjungi lokasi mana pun.</p><div class=map>'
+for(let i of [5,0,1,4,3,2]){
+if(i===4)html+='<div style="grid-column:1/-1;background:#9de3eb;text-align:center;border-radius:8px">╫　 Sungai · 3 jembatan　 ╫</div>'
+html+='<button '+(i===target?'class=gold':'')+' onclick="target='+i+';modal.close()"><b>'+(done.includes(i)?'✓':i===target?'★':'!')+'</b>'+sites[i][2]+'</button>'}
+show('Peta Desa Cahaya',html+'</div><p>Kamu di bagian '+(py<439?'utara':'selatan')+', dekat '+sites[sites.map((_,i)=>i).sort((a,b)=>distance(a)-distance(b))[0]][2]+'.</p><b>'+done.length+' dari 6 lencana · '+done.length*100+' XP</b><button onclick="help()">Cara bermain</button>')}
+function action(){if(near<0)return mapView()
+let i=near,s=sites[i];show(s[4],'<p>'+s[2]+' · '+s[3]+'</p><p>'+['Bantu kami menyiapkan diri sebelum salat berjamaah.','Aku perlu membeli buku. Bisakah kamu berbicara dengan pedagang?','Grup kelas sedang ramai. Bantu aku memutuskan cara menanggapi kabar ini.','Dua label pameran hilang. Bantu aku memilih keterangan yang tepat.','Peta perjalanan hijrah belum lengkap. Yuk, lengkapi bersama!','Ada catatan yang terlepas dari buku tafsir. Ayo cari pasangannya.'][i]+'</p><button class=gold onclick="challenge('+i+',0)">'+(done.includes(i)?'Latihan ulang · tanpa XP tambahan':'Mulai misi · +100 XP')+'</button>')}
+function challenge(i,j){
+let s=sites[i],q=s[5][j],choices=[1,2,3]
+for(let k=2;k>0;k--){let m=Math.floor(Math.random()*(k+1));[choices[k],choices[m]]=[choices[m],choices[k]]}
+show(s[2]+' · '+(j+1)+'/2','<p>'+q[0]+'</p>'+choices.map(a=>'<button class=answer dir=auto '+(i===1?'style="font-size:23px;text-align:right"':'')+' data-n='+a+'>'+q[a]+'</button>').join('')+'<p id=msg role=status></p>')
+let buttons=box.querySelectorAll('.answer')
+buttons.forEach(b=>b.onclick=()=>{
+let msg=$('msg')
+if(b.dataset.n!=='1'){b.disabled=true;b.style.background='#ffd0b1';msg.textContent='Coba lagi. '+q[4];return}
+buttons.forEach(k=>k.disabled=true);b.style.background='#a3edb7';msg.className='ok';msg.textContent='Tepat! '+q[4]
+let more=document.createElement('button');more.className='gold';more.textContent=j?'Ambil lencana':'Tantangan berikutnya';more.onclick=()=>j?finish(i):challenge(i,1);box.append(more);more.scrollIntoView({block:'nearest'})})}
+function finish(i){let fresh=!done.includes(i)
+if(fresh){done.push(i);try{localStorage.setItem(key,JSON.stringify(done))}catch{stored=false}}
+hud()
+show(done.length===6?'Desa Cahaya tuntas!':'Misi selesai!','<div style="font-size:48px;text-align:center;color:#eb9822">★</div><h2 style="text-align:center">'+sites[i][3]+'</h2><p>'+(fresh?'+100 XP · ':'Latihan ulang · ')+done.length+'/6 lencana diraih.</p><p>'+(target<0?'Kamu meraih gelar Penjelajah Desa Cahaya. Semua tantangan bisa dimainkan kembali.':'Tujuan berikutnya adalah '+sites[target][2]+'.')+'</p>'+(!stored?'<p>Progres hanya berlaku selama halaman ini terbuka.</p>':'')+'<button class=gold onclick="modal.close()">Kembali ke desa</button>')}
+$('act').onclick=action
+modal.onclose=()=>{stop();document.activeElement.blur()}
+requestAnimationFrame(tick)
+</script></html>
