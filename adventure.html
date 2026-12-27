@@ -134,7 +134,7 @@ for(let [x,y] of [[230,385],[730,385],[436,300],[524,300],[230,614],[730,614]]){
 r(x-2,y-27,5,28,wood);r(x-5,y-35,11,14,dark);r(x-3,y-33,7,10,gold);r(x-2,y-32,4,6,'#fff7a3');r(x-7,y-35,15,3,dark);r(x-2,y-38,5,3,dark)}
 C=ctx
 let px=480,py=356,face=0,moving=false,step=0,target=0,near=-1,done=[],stored=true
-const key='ismuba-adventure-v1'
+let key='ismuba-adventure-v1'
 try{done=JSON.parse(localStorage.getItem(key)||'[]');done=sites.map((_,i)=>i).filter(i=>done.includes(i))}catch{done=[];stored=false}
 function hud(){
 $('level').textContent='Level '+(1+Math.floor(done.length/2))
@@ -263,11 +263,16 @@ let msg=$('msg')
 if(b.dataset.n!=='1'){b.disabled=true;b.style.background='#ffd0b1';msg.textContent='Coba lagi. '+q[4];return}
 buttons.forEach(k=>k.disabled=true);b.style.background='#a3edb7';msg.className='ok';msg.textContent='Tepat! '+q[4]
 let more=document.createElement('button');more.className='gold';more.textContent=j?'Ambil lencana':'Tantangan berikutnya';more.onclick=()=>j?finish(i):challenge(i,1);box.append(more);more.scrollIntoView({block:'nearest'})})}
-function finish(i){let fresh=!done.includes(i)
+function finish(i){parent.postMessage({op:"badge",m:i},location.origin);let fresh=!done.includes(i)
 if(fresh){done.push(i);try{localStorage.setItem(key,JSON.stringify(done))}catch{stored=false}}
 hud()
 show(done.length===6?'Desa Cahaya tuntas!':'Misi selesai!','<div style="font-size:48px;text-align:center;color:#eb9822">★</div><h2 style="text-align:center">'+sites[i][3]+'</h2><p>'+(fresh?'+100 XP · ':'Latihan ulang · ')+done.length+'/6 lencana diraih.</p><p>'+(target<0?'Kamu meraih gelar Penjelajah Desa Cahaya. Semua tantangan bisa dimainkan kembali.':'Tujuan berikutnya adalah '+sites[target][2]+'.')+'</p>'+(!stored?'<p>Progres hanya berlaku selama halaman ini terbuka.</p>':'')+'<button class=gold onclick="modal.close()">Kembali ke desa</button>')}
 $('act').onclick=action
+window.chooseMission=(index,user,badges)=>{
+ key='desa-v2-'+user
+ try{done=JSON.parse(localStorage.getItem(key)||'[]').filter(i=>sites[i])}catch{done=[]}
+ if(Array.isArray(badges))done=[...badges];hud();if(sites[index])target=index
+}
 modal.onclose=()=>{stop();document.activeElement.blur()}
 requestAnimationFrame(tick)
 </script></html>
